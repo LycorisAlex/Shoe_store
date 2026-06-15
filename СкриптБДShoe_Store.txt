@@ -1,0 +1,83 @@
+CREATE TABLE role (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE shoe_types (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE unit (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(20) NOT NULL UNIQUE
+);
+
+CREATE TABLE provider (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE manufacturer (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE categories (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE status_order (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE pick_up_point (
+    id SERIAL PRIMARY KEY,
+    post_index VARCHAR(20),
+    city VARCHAR(100),
+    street VARCHAR(100),
+    building VARCHAR(20)
+);
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    role_id INTEGER NOT NULL REFERENCES role(id),
+    surname VARCHAR(50) NOT NULL,
+    name VARCHAR(50) NOT NULL,
+    patronymic VARCHAR(50),
+    login VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE products (
+    id SERIAL PRIMARY KEY,
+    article_number VARCHAR(50) NOT NULL UNIQUE,
+    shoe_types_id INTEGER NOT NULL REFERENCES shoe_types(id),
+    unit_id INTEGER NOT NULL REFERENCES unit(id),
+    price NUMERIC(10,2) NOT NULL,
+    provider_id INTEGER NOT NULL REFERENCES provider(id),
+    manufacturer_id INTEGER NOT NULL REFERENCES manufacturer(id),
+    categories_id INTEGER NOT NULL REFERENCES categories(id),
+    discount INTEGER NOT NULL DEFAULT 0,
+    quantity_in_stock INTEGER NOT NULL DEFAULT 0,
+    product_description TEXT
+);
+
+CREATE TABLE orders (
+    id SERIAL PRIMARY KEY,
+    order_date DATE NOT NULL,
+    delivery_date DATE NOT NULL,
+    pick_up_point_id INTEGER NOT NULL REFERENCES pick_up_point(id),
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    receipt_code INTEGER NOT NULL,
+    status_order_id INTEGER NOT NULL REFERENCES status_order(id)
+);
+
+CREATE TABLE products_in_order (
+    id SERIAL PRIMARY KEY,
+    order_id INTEGER NOT NULL REFERENCES orders(id),
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    quantity INTEGER NOT NULL CHECK (quantity > 0)
+);
